@@ -9,13 +9,14 @@
 </head>
 <body>
 <header class="barra">
-  <div class="marca"><b>SOMEGA</b><span>Área de clientes</span></div>
+  <div class="marca"><img src="img/logo.png" alt="SOMEGA"><span>CLIENTES</span></div>
   <button id="salir" class="sec mini oculto">Salir</button>
 </header>
 
 <main>
   <section id="pantalla-entrada" class="tarjeta entrada">
-    <h1>Bienvenido</h1>
+    <p class="ceja">Área de clientes</p>
+    <h1>Tus documentos</h1>
     <p>Escribe la clave que te ha dado SOMEGA para ver tus presupuestos y documentos.</p>
     <form id="form-entrada" autocomplete="off">
       <input id="clave" class="clave" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" required>
@@ -26,6 +27,7 @@
 
   <section id="pantalla-cliente" class="oculto">
     <div class="tarjeta">
+      <p class="ceja">Área de clientes</p>
       <h2 id="saludo"></h2>
       <div id="mensaje" class="mensaje oculto"></div>
       <p id="actualizado" class="aviso"></p>
@@ -33,7 +35,7 @@
     <div id="contenido"></div>
   </section>
 </main>
-<footer>SOMEGA · Maquinaria en acero inoxidable</footer>
+<footer>SOMEGA · Maquinaria en acero inoxidable para bateas</footer>
 
 <script src="js/cripto.js"></script>
 <script src="js/comun.js"></script>
@@ -78,7 +80,10 @@ function pintar() {
     if (!grupos[cat]) continue;
     const ul = el("ul", { class: "lista" });
     for (const it of grupos[cat]) ul.append(filaItem(it));
-    cont.append(el("div", { class: "tarjeta" }, el("h2", {}, cat), ul));
+    const n = grupos[cat].length;
+    cont.append(el("div", { class: "tarjeta grupo", "data-cat": cat },
+      el("div", { class: "grupo-cab" }, el("h2", {}, cat), el("span", { class: "chapa" }, n + (n === 1 ? " documento" : " documentos"))),
+      ul));
   }
 }
 
