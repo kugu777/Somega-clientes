@@ -1,0 +1,116 @@
+:root {
+  --mar: #0d2b45;
+  --mar-2: #133b5c;
+  --inox: #c9d3dc;
+  --fondo: #f3f6f9;
+  --texto: #1a2530;
+  --suave: #5b6b7a;
+  --acento: #1f7a8c;
+  --acento-2: #16606e;
+  --peligro: #b3261e;
+  --borde: #dbe3ea;
+  --radio: 12px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.45;
+  min-height: 100vh;
+}
+header.barra {
+  background: linear-gradient(135deg, var(--mar), var(--mar-2));
+  color: #fff;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.marca { display: flex; align-items: baseline; gap: 10px; }
+.marca b { font-size: 1.5rem; letter-spacing: .12em; }
+.marca span { color: var(--inox); font-size: .9rem; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+.tarjeta {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgba(13, 43, 69, .05);
+}
+.entrada { max-width: 420px; margin: 8vh auto 0; text-align: center; }
+.entrada h1 { font-size: 1.4rem; margin: 0 0 6px; }
+.entrada p { color: var(--suave); margin: 0 0 18px; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 18px 0 8px; color: var(--mar-2); }
+label { display: block; font-weight: 600; font-size: .9rem; margin: 12px 0 4px; text-align: left; }
+input, select, textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+textarea { min-height: 70px; resize: vertical; }
+input.clave { text-align: center; font-size: 1.3rem; letter-spacing: .15em; text-transform: uppercase; font-family: ui-monospace, Menlo, Consolas, monospace; }
+button, .boton {
+  display: inline-block;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--acento);
+  color: #fff;
+  text-decoration: none;
+}
+button:hover, .boton:hover { background: var(--acento-2); }
+button:disabled { opacity: .55; cursor: wait; }
+button.ancho { width: 100%; margin-top: 14px; }
+button.sec, .boton.sec { background: #e7eef3; color: var(--mar); }
+button.sec:hover { background: #d6e2ea; }
+button.peligro { background: #fbe9e7; color: var(--peligro); }
+button.peligro:hover { background: #f6d3cf; }
+button.mini { padding: 7px 12px; font-size: .88rem; }
+header button.sec { background: rgba(255,255,255,.12); color: #fff; }
+.error { color: var(--peligro); min-height: 1.3em; margin-top: 10px; font-size: .92rem; }
+.aviso { color: var(--suave); font-size: .88rem; }
+.ok { color: #1b7a3a; }
+.mensaje { background: #eef6f8; border-left: 4px solid var(--acento); padding: 12px 14px; border-radius: 6px; white-space: pre-wrap; }
+.lista { list-style: none; padding: 0; margin: 0; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borde);
+}
+.item:last-child { border-bottom: 0; }
+.icono {
+  flex: 0 0 44px; height: 44px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: #e7eef3; color: var(--mar); font-weight: 700; font-size: .72rem;
+}
+.item .info { flex: 1; min-width: 0; }
+.item .titulo { font-weight: 600; overflow-wrap: anywhere; }
+.item .meta { color: var(--suave); font-size: .85rem; }
+.item .nota { font-size: .9rem; margin-top: 2px; }
+.item .acciones { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.fila > * { flex: 1; }
+.oculto { display: none !important; }
+.codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.15rem; letter-spacing: .1em; background: #f0f4f7; padding: 4px 10px; border-radius: 6px; }
+.cliente-fila { cursor: pointer; }
+.cliente-fila:hover .titulo { color: var(--acento); }
+.vacio { color: var(--suave); text-align: center; padding: 20px 0; }
+.progreso { font-size: .9rem; color: var(--acento-2); margin-top: 10px; min-height: 1.2em; }
+footer { text-align: center; color: var(--suave); font-size: .8rem; padding: 20px; }
+@media (max-width: 560px) {
+  .item { flex-wrap: wrap; }
+  .item .acciones { width: 100%; justify-content: flex-start; padding-left: 58px; }
+}

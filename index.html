@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SOMEGA · Área de clientes</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><b>SOMEGA</b><span>Área de clientes</span></div>
+  <button id="salir" class="sec mini oculto">Salir</button>
+</header>
+
+<main>
+  <section id="pantalla-entrada" class="tarjeta entrada">
+    <h1>Bienvenido</h1>
+    <p>Escribe la clave que te ha dado SOMEGA para ver tus presupuestos y documentos.</p>
+    <form id="form-entrada" autocomplete="off">
+      <input id="clave" class="clave" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" required>
+      <button id="entrar" class="ancho" type="submit">Entrar</button>
+      <div id="error" class="error" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="pantalla-cliente" class="oculto">
+    <div class="tarjeta">
+      <h2 id="saludo"></h2>
+      <div id="mensaje" class="mensaje oculto"></div>
+      <p id="actualizado" class="aviso"></p>
+    </div>
+    <div id="contenido"></div>
+  </section>
+</main>
+<footer>SOMEGA · Maquinaria en acero inoxidable</footer>
+
+<script src="js/cripto.js"></script>
+<script src="js/comun.js"></script>
+<script>
+let sesion = null; // { id, llave, indice }
+
+const $ = id => document.getElementById(id);
+
+async function entrar(clave) {
+  const acceso = await Cripto.accesoCliente(clave);
+  const r = await fetch(`datos/${acceso.id}/indice.bin`, { cache: "no-store" });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("No se pudo conectar (" + r.status + ")");
+  const indice = await Cripto.descifrarJSON(acceso.llave, await r.arrayBuffer());
+  return { ...acceso, indice };
+}
+
+async function bajarArchivo(item) {
+  const r = await fetch(`datos/${sesion.id}/${item.f}.bin`, { cache: "no-store" });
+  if (!r.ok) throw new Error("No se encontró el archivo");
+  const datos = await Cripto.descifrar(sesion.llave, await r.arrayBuffer());
+  return new Blob([datos], { type: tipoMime(item.archivo, item.mime) });
+}
+
+function pintar() {
+  const ind = sesion.indice;
+  $("saludo").textContent = "Hola, " + ind.nombre;
+  $("mensaje").textContent = ind.mensaje || "";
+  $("mensaje").classList.toggle("oculto", !ind.mensaje);
+  $("actualizado").textContent = ind.actualizado ? "Última actualización: " + fecha(ind.actualizado) : "";
+  const cont = $("contenido");
+  cont.replaceChildren();
+  const items = [...(ind.items || [])].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  if (!items.length) {
+    cont.append(el("div", { class: "tarjeta vacio" }, "Todavía no hay documentos. Te avisaremos cuando los tengas aquí."));
+    return;
+  }
+  const grupos = {};
+  for (const it of items) (grupos[it.categoria || "Otro"] ||= []).push(it);
+  const orden = [...CATEGORIAS, ...Object.keys(grupos).filter(c => !CATEGORIAS.includes(c))];
+  for (const cat of orden) {
+    if (!grupos[cat]) continue;
+    const ul = el("ul", { class: "lista" });
+    for (const it of grupos[cat]) ul.append(filaItem(it));
+    cont.append(el("div", { class: "tarjeta" }, el("h2", {}, cat), ul));
+  }
+}
+
+function filaItem(it) {
+  const esEnlace = it.tipo === "enlace";
+  const mime = tipoMime(it.archivo, it.mime);
+  const acciones = el("div", { class: "acciones" });
+  const estado = el("div", { class: "meta" });
+  if (esEnlace) {
+    if (/^https:\/\//i.test(it.url || "")) acciones.append(el("a", { class: "boton mini", href: it.url, target: "_blank", rel: "noopener" }, "Abrir"));
+  } else {
+    if (sePuedeVer(mime)) {
+      acciones.append(el("button", { class: "mini sec", onclick: async (ev) => {
+        const b = ev.currentTarget;
+        const ventana = window.open("", "_blank");
+        b.disabled = true; b.textContent = "Abriendo…";
+        try {
+          const url = URL.createObjectURL(await bajarArchivo(it));
+          if (ventana) ventana.location = url; else location.href = url;
+        } catch (e) { if (ventana) ventana.close(); alertaFila(estado, e); }
+        b.disabled = false; b.textContent = "Ver";
+      } }, "Ver"));
+    }
+    acciones.append(el("button", { class: "mini", onclick: async (ev) => {
+      const b = ev.currentTarget;
+      b.disabled = true; b.textContent = "Descargando…";
+      try { descargarBlob(await bajarArchivo(it), it.archivo); } catch (e) { alertaFila(estado, e); }
+      b.disabled = false; b.textContent = "Descargar";
+    } }, "Descargar"));
+  }
+  const meta = esEnlace ? "Enlace" : [extension(it.archivo), tamano(it.tam), fecha(it.fecha)].filter(Boolean).join(" · ");
+  return el("li", { class: "item" },
+    el("div", { class: "icono" }, esEnlace ? "WEB" : extension(it.archivo)),
+    el("div", { class: "info" },
+      el("div", { class: "titulo" }, it.titulo || it.archivo),
+      el("div", { class: "meta" }, meta),
+      it.nota ? el("div", { class: "nota" }, it.nota) : null,
+      estado),
+    acciones);
+}
+
+function alertaFila(nodo, e) {
+  nodo.textContent = "Error: " + e.message;
+  nodo.classList.add("error");
+}
+
+function mostrar(conectado) {
+  $("pantalla-entrada").classList.toggle("oculto", conectado);
+  $("pantalla-cliente").classList.toggle("oculto", !conectado);
+  $("salir").classList.toggle("oculto", !conectado);
+}
+
+$("form-entrada").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const clave = $("clave").value;
+  $("error").textContent = "";
+  if (Cripto.normalizar(clave).length < 8) { $("error").textContent = "Revisa la clave: es más larga."; return; }
+  $("entrar").disabled = true; $("entrar").textContent = "Comprobando…";
+  try {
+    sesion = await entrar(clave);
+    if (!sesion) {
+      await new Promise(r => setTimeout(r, 800));
+      $("error").textContent = "Clave incorrecta. Revísala o pide una nueva a SOMEGA.";
+    } else {
+      sessionStorage.setItem("somega-clave", clave);
+      pintar(); mostrar(true);
+    }
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+  $("entrar").disabled = false; $("entrar").textContent = "Entrar";
+});
+
+$("salir").addEventListener("click", () => {
+  sessionStorage.removeItem("somega-clave");
+  sesion = null; $("clave").value = ""; mostrar(false);
+});
+
+// Si recarga la página en la misma pestaña, no le pedimos la clave otra vez.
+(async () => {
+  const guardada = sessionStorage.getItem("somega-clave");
+  if (!guardada) return;
+  $("clave").value = guardada;
+  $("form-entrada").requestSubmit();
+})();
+</script>
+</body>
+</html>
