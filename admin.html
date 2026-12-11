@@ -23,7 +23,7 @@
       <div id="bloque-token">
         <label for="token">Token de GitHub</label>
         <input id="token" type="password" placeholder="github_pat_…" spellcheck="false">
-        <p class="aviso" style="text-align:left">Solo se pide la primera vez en cada ordenador. Para crearlo: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → nuevo token</a>, en "Repository access" elige solo <b>somega-clientes</b>, y en "Permissions → Contents" pon <b>Read and write</b>.</p>
+        <p class="aviso" style="text-align:left">Solo se pide la primera vez en cada ordenador. Para crearlo: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → nuevo token</a>, en "Repository access" elige "Only select repositories" y marca <b id="nombre-repo">Somega-clientes</b>, y en "Permissions → Repository permissions → Contents" pon <b>Read and write</b>. Pulsa "Generate token", cópialo y pégalo aquí.</p>
       </div>
       <div id="bloque-repo" class="oculto">
         <label for="propietario">Usuario de GitHub</label>
@@ -169,15 +169,21 @@ async function ocupado(boton, progreso, fn) {
   boton.disabled = true;
   $(progreso).classList.remove("error");
   try { await fn(t => { $(progreso).textContent = t; }); }
-  catch (e) { console.error(e); $(progreso).textContent = "Error: " + e.message; $(progreso).classList.add("error"); boton.disabled = false; return false; }
+  catch (e) { console.error(e); $(progreso).textContent = (e.status === 403 || e.status === 401) ? "El token de GitHub ya no vale o no tiene permiso de escritura. Pulsa \"Cerrar sesión\" y entra con un token nuevo." : "Error: " + e.message; $(progreso).classList.add("error"); boton.disabled = false; return false; }
   boton.disabled = false;
   return true;
 }
 
 // ---------- Conexión ----------
+const TEXTO_TOKEN = "Tu token de GitHub no tiene permiso para guardar. Crea uno nuevo con el enlace de arriba: en Repository access elige solo este repositorio y en Contents pon \"Read and write\". Luego pégalo y vuelve a pulsar el botón.";
+function olvidarToken() {
+  const c = config(); delete c.token; guardarConfig(c);
+  $("token").value = ""; $("bloque-token").classList.remove("oculto");
+}
 function prepararConexion() {
   const c = config();
   $("token").value = c.token || "";
+  if (c.repo) $("nombre-repo").textContent = c.repo;
   $("bloque-token").classList.toggle("oculto", !!c.token);
   $("bloque-repo").classList.toggle("oculto", !!(c.propietario && c.repo));
   $("propietario").value = c.propietario || "";
@@ -226,7 +232,8 @@ $("f-conexion").addEventListener("submit", async (ev) => {
     pintarClientes();
     ver("v-clientes");
   } catch (e) {
-    if (e.status === 401) { err.textContent = "El token de GitHub no es válido o ha caducado. Pega uno nuevo."; $("bloque-token").classList.remove("oculto"); $("token").value = ""; }
+    if (e.status === 403 && /personal access token|permission/i.test(e.message)) { err.textContent = TEXTO_TOKEN; olvidarToken(); }
+    else if (e.status === 401) { err.textContent = "El token de GitHub no es válido o ha caducado. Pega uno nuevo."; $("bloque-token").classList.remove("oculto"); $("token").value = ""; }
     else if (e.status === 404) { err.textContent = "No encuentro el repositorio. Revisa usuario y nombre."; $("bloque-repo").classList.remove("oculto"); }
     else err.textContent = e.message;
   }

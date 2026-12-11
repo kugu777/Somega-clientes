@@ -3,13 +3,13 @@
 Portal donde cada cliente entra con su clave y ve o descarga solo sus documentos
 (presupuestos, proyectos, presentaciones, planos, fotos, enlaces).
 
-- **Portal de clientes:** `https://kugu777.github.io/somega-clientes/`
-- **Panel de administración:** `https://kugu777.github.io/somega-clientes/admin.html`
+- **Portal de clientes:** `https://kugu777.github.io/Somega-clientes/`
+- **Panel de administración:** `https://kugu777.github.io/Somega-clientes/admin.html`
 
 ## Cómo se usa (Vicente)
 
 1. Abre el panel. La primera vez en cada ordenador pega tu token de GitHub
-   (en el panel tienes el enlace para crearlo: acceso solo a `somega-clientes`,
+   (en el panel tienes el enlace para crearlo: acceso solo a `Somega-clientes`,
    permiso *Contents: Read and write*).
 2. La primera vez del todo eliges la **contraseña del panel** (mínimo 10 caracteres).
 3. *Nuevo cliente* → escribe el nombre → se genera su clave (tipo `K7MP-Q2XA-9RTE`).
